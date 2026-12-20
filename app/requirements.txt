@@ -1,0 +1,8 @@
+fastapi>=0.110,<1
+uvicorn>=0.23,<1
+pydantic>=2,<3
+python-multipart>=0.0.9,<1
+openpyxl>=3.1,<4
+# Дополнительные источники данных (не обязательны для CSV/JSON/Excel/SQLite):
+duckdb>=1.2,<2
+psycopg[binary]>=3.2,<4

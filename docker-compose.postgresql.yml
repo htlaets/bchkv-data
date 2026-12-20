@@ -1,0 +1,27 @@
+# PostgreSQL synchronization service for a local BCHKV_DATA instance.
+# The local FastAPI application continues to use SQLite for its operational data.
+services:
+  postgres:
+    image: postgres:16
+    container_name: bchkv-data-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bchkv
+      POSTGRES_DB: bchkv
+      POSTGRES_PASSWORD: ${BCHKV_PG_PASSWORD:?Copy .env.example to .env and set a strong password}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./app/sql/01_schema_postgresql.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./app/sql/02_logic_postgresql.sql:/docker-entrypoint-initdb.d/02_logic.sql:ro
+      - ./app/sql/03_extensions_postgresql_v4.sql:/docker-entrypoint-initdb.d/03_extensions.sql:ro
+      - ./app/sql/05_integration_postgresql.sql:/docker-entrypoint-initdb.d/05_integration.sql:ro
+      - ./app/sql/06_roles_postgresql.sql:/docker-entrypoint-initdb.d/06_roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bchkv -d bchkv"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  pgdata:
